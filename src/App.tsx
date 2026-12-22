@@ -26,6 +26,10 @@ import SeedMaps from './pages/SeedMaps'
 import SideQuestExplorer from './pages/SideQuestExplorer'
 import ProfilePage from './pages/ProfilePage'
 import LeaderboardPage from './pages/LeaderboardPage'
+import ForeverForayGuard from './components/ForeverForayGuard'
+import ForeverForayPage from './pages/ForeverForayPage'
+import ForeverForayAdminPage from './pages/ForeverForayAdminPage'
+import { FOREVER_FORAY_ADMIN_PATH, FOREVER_FORAY_PATH } from './lib/foreverForay'
 
 // ---------------------------------------------------------------------------
 // Checks Firestore for an active game this user is playing in.
@@ -181,6 +185,9 @@ export default function App() {
         <Route path="/admin/export" element={<AdminGuard><ExportPage /></AdminGuard>} />
         <Route path="/admin/import-challenges" element={<AdminGuard><ImportChallengesPage /></AdminGuard>} />
         <Route path="/admin/challenges" element={<AdminGuard><ChallengeManagerPage /></AdminGuard>} />
+        {/* Launch-weekend mode. Hidden unless the switch is on (admins and testers always get in). */}
+        <Route path={FOREVER_FORAY_PATH} element={<ForeverForayGuard><ForeverForayPage /></ForeverForayGuard>} />
+        <Route path={FOREVER_FORAY_ADMIN_PATH} element={<AdminGuard><ForeverForayAdminPage /></AdminGuard>} />
         <Route path="/results/:gameId" element={<ResultsPage />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

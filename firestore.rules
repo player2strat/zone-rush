@@ -27,7 +27,7 @@ rules_version = '2';
 //   - users/{uid}: each user manages their own doc, BUT can never set or
 //     change their own "role" field. New accounts must start as "player".
 //     Roles are changed in the Firebase console (which bypasses these rules)
-//     or by an admin/GM.
+//     or by an admin. A GM can NOT change roles, not even their own.
 // =============================================================================
 
 service cloud.firestore {
@@ -109,13 +109,15 @@ service cloud.firestore {
 
       // Updating your own doc is fine (display name, stats, profile...),
       // but the role field must come out of the write unchanged.
-      // Admins/GMs may update anyone (e.g. promoting a GM from a future
-      // admin screen).
+      // Admins may update anyone (e.g. promoting a GM from a future admin
+      // screen). A GM may touch only the two game counters, which the GM
+      // dashboard bumps when results are recorded (src/lib/gameResults.ts).
       allow update: if (
           request.auth != null
           && request.auth.uid == userId
           && request.resource.data.get('role', 'player') == resource.data.get('role', 'player')
-        ) || isAdminOrGm();
+        ) || isAdmin()
+        || (isAdminOrGm() && changedKeys().hasOnly(['games_played', 'games_won']));
 
       // Nobody deletes user docs from the app.
       allow delete: if false;
@@ -143,6 +145,20 @@ service cloud.firestore {
     match /challenges/{challengeId} {
       allow read: if signedIn();
       allow write: if isAdmin();
+    }
+
+    // ---- App switches: only admins change them ------------------------------
+    // app_config/forever_foray holds the Forever Foray on/off switch. Every
+    // signed-in app reads it to know what to show. The testers list (who sees
+    // it while it's off) is admin-only; you can check only your own entry.
+    match /app_config/{configId} {
+      allow get: if signedIn();
+      allow list, write: if isAdmin();
+
+      match /testers/{testerUid} {
+        allow get: if signedIn() && (request.auth.uid == testerUid || isAdmin());
+        allow list, write: if isAdmin();
+      }
     }
 
     // ---- Join codes: look one up, never list them ---------------------------

@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from '../lib/firebase'
 import { useUserRole } from '../hooks/useUserRole'
+import { useForeverForay } from '../hooks/useForeverForay'
+import { FOREVER_FORAY_ADMIN_PATH, FOREVER_FORAY_PATH } from '../lib/foreverForay'
 import { useRunningGames } from '../hooks/useRunningGames'
 import GameSummaryCard from '../components/GameSummaryCard'
 import GMAlertSettings from '../components/GMAlertSettings'
@@ -19,6 +21,7 @@ const ADMIN_LINKS = [
   { path: '/admin/export', label: 'Game Reports', desc: 'Stats by tag, challenge results & submission downloads' },
   { path: '/admin/seed-maps', label: 'Seed Maps', desc: 'Seed starter maps' },
   { path: '/admin/challenges', label: 'Challenge Manager', desc: 'Edit, add, import & switch challenges on or off' },
+  { path: FOREVER_FORAY_ADMIN_PATH, label: 'Forever Foray Switch', desc: 'Turn it on or off & choose testers' },
 ]
 
 export default function HomePage() {
@@ -30,6 +33,7 @@ export default function HomePage() {
   // Player view (Join only).
   const isGM = role === 'admin' || role === 'gm'
   const isAdmin = role === 'admin'
+  const { visible: showForeverForay } = useForeverForay()
   // With games running, a smaller logo keeps Create Game on screen below the list.
   const runningGames = useRunningGames()
   const compact = isGM && runningGames.length > 0
@@ -174,6 +178,26 @@ export default function HomePage() {
             {isGM ? 'Enter a game code' : 'Enter the code from your Game Master'}
           </span>
         </button>
+
+        {/* Forever Foray: everyone when switched on; admins and testers only when off. */}
+        {showForeverForay && (
+        <button
+          onClick={() => navigate(FOREVER_FORAY_PATH)}
+          style={{
+            background: 'rgba(var(--blue-rgb), 0.12)',
+            border: '1px solid rgba(var(--blue-rgb), 0.3)',
+            color: 'var(--ink)',
+            padding: '18px 24px',
+            borderRadius: 12,
+            fontSize: '1.05rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          Forever Foray
+        </button>
+        )}
       </div>
       )}
 
